@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="'DejaVu Sans Mono','Courier New',monospace">
+  <rect width="1200" height="630" fill="#0d1117"/>
+  <rect width="1200" height="630" fill="none" stroke="#30363d" stroke-width="2"/>
+
+  <!-- Título -->
+  <text x="600" y="55" text-anchor="middle" font-size="28" font-weight="bold" fill="#f0f6fc">Security gate para agent skills</text>
+  <text x="600" y="88" text-anchor="middle" font-size="15" fill="#8b949e">registry central + scan no PR + enforcement — github.com/renanlJ/ai-skills</text>
+
+  <!-- ===== Linha 1: o gate ===== -->
+  <text x="40" y="145" font-size="13" fill="#58a6ff" font-weight="bold">PRODUTOR — pull request</text>
+
+  <!-- Box 1: skill nova -->
+  <rect x="40" y="165" width="190" height="80" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="135" y="200" text-anchor="middle" font-size="15" font-weight="bold" fill="#f0f6fc">skill nova</text>
+  <text x="135" y="224" text-anchor="middle" font-size="12" fill="#8b949e">skills/&lt;nome&gt;/SKILL.md</text>
+
+  <path d="M 235 205 L 262 205" stroke="#58a6ff" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Box 2: scan -->
+  <rect x="267" y="165" width="210" height="80" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="372" y="193" text-anchor="middle" font-size="15" font-weight="bold" fill="#f0f6fc">SkillSpector</text>
+  <text x="372" y="214" text-anchor="middle" font-size="12" fill="#8b949e">scan estático --no-llm</text>
+  <text x="372" y="233" text-anchor="middle" font-size="12" fill="#8b949e">~70 padrões + YARA + AST</text>
+
+  <path d="M 482 205 L 509 205" stroke="#58a6ff" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Box 3: política -->
+  <rect x="514" y="148" width="240" height="115" rx="8" fill="#161b22" stroke="#d29922" stroke-width="1.5"/>
+  <text x="634" y="175" text-anchor="middle" font-size="15" font-weight="bold" fill="#f0f6fc">política do gate</text>
+  <text x="634" y="198" text-anchor="middle" font-size="12" fill="#3fb950">SAFE 0–20 → passa</text>
+  <text x="634" y="218" text-anchor="middle" font-size="12" fill="#d29922">CAUTION 21–50 → aviso</text>
+  <text x="634" y="238" text-anchor="middle" font-size="12" fill="#f85149">DO_NOT_INSTALL → bloqueia</text>
+  <text x="634" y="256" text-anchor="middle" font-size="11" fill="#8b949e">+ análise incompleta bloqueia</text>
+
+  <path d="M 759 205 L 786 205" stroke="#58a6ff" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Box 4: SARIF -->
+  <rect x="791" y="165" width="180" height="80" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="881" y="196" text-anchor="middle" font-size="15" font-weight="bold" fill="#f0f6fc">SARIF</text>
+  <text x="881" y="217" text-anchor="middle" font-size="12" fill="#8b949e">Code Scanning</text>
+  <text x="881" y="236" text-anchor="middle" font-size="12" fill="#8b949e">baselines p/ FPs</text>
+
+  <path d="M 976 205 L 1003 205" stroke="#58a6ff" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Box 5: merge -->
+  <rect x="1008" y="165" width="152" height="80" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="1084" y="200" text-anchor="middle" font-size="15" font-weight="bold" fill="#f0f6fc">merge</text>
+  <text x="1084" y="224" text-anchor="middle" font-size="12" fill="#8b949e">required check ✓</text>
+
+  <!-- Conector linha 1 → 2 -->
+  <path d="M 1084 245 L 1084 300 L 640 300 L 640 345" stroke="#8b949e" stroke-width="2.5" fill="none" marker-end="url(#arrow2)"/>
+
+  <!-- ===== Linha 2: consumidor ===== -->
+  <text x="40" y="330" font-size="13" fill="#a371f7" font-weight="bold">CONSUMIDOR — instalação auditada</text>
+
+  <!-- Box 6 -->
+  <rect x="40" y="350" width="230" height="80" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="155" y="385" text-anchor="middle" font-size="15" font-weight="bold" fill="#f0f6fc">npx skills add</text>
+  <text x="155" y="408" text-anchor="middle" font-size="12" fill="#a371f7">renanlJ/ai-skills</text>
+
+  <path d="M 275 390 L 302 390" stroke="#a371f7" stroke-width="2.5" marker-end="url(#arrow3)"/>
+
+  <!-- Box 7 -->
+  <rect x="307" y="350" width="220" height="80" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="417" y="381" text-anchor="middle" font-size="15" font-weight="bold" fill="#f0f6fc">skills-lock.json</text>
+  <text x="417" y="404" text-anchor="middle" font-size="12" fill="#8b949e">source + commit pinado</text>
+
+  <path d="M 532 390 L 559 390" stroke="#a371f7" stroke-width="2.5" marker-end="url(#arrow3)"/>
+
+  <!-- Box 8 -->
+  <rect x="564" y="350" width="240" height="80" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.5"/>
+  <text x="684" y="381" text-anchor="middle" font-size="15" font-weight="bold" fill="#f0f6fc">auditor</text>
+  <text x="684" y="404" text-anchor="middle" font-size="12" fill="#8b949e">source != registry → falha</text>
+
+  <!-- seta merge → consumidor (visual) -->
+  <text x="960" y="395" font-size="13" fill="#8b949e">só skills validadas</text>
+  <text x="960" y="413" font-size="13" fill="#8b949e">entram no registry</text>
+
+  <!-- legenda rodapé -->
+  <rect x="40" y="478" width="1120" height="118" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <text x="65" y="507" font-size="14" font-weight="bold" fill="#f0f6fc">O que cada camada garante</text>
+  <text x="65" y="531" font-size="12" fill="#8b949e">1. Nada entra no registry sem scan verde — required check, sem bypass</text>
+  <text x="65" y="552" font-size="12" fill="#8b949e">2. Falsos positivos revisados viram baseline — auditável, em baselines/*.yaml</text>
+  <text x="65" y="573" font-size="12" fill="#8b949e">3. Consumidor só instala do registry — auditor pega desvios</text>
+  <text x="65" y="594" font-size="12" fill="#8b949e">4. Scan semântico (LLM) é camada opt-in</text>
+
+  <!-- markers -->
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#58a6ff"/></marker>
+    <marker id="arrow2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#8b949e"/></marker>
+    <marker id="arrow3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#a371f7"/></marker>
+  </defs>
+</svg>

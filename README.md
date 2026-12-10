@@ -87,6 +87,8 @@ Referência do formato: [Agent Skills specification](https://agentskills.io) · 
 
 Este repo é o gate central: **toda skill instalada nos projetos deve vir daqui** e passar pelo scan do [SkillSpector](https://github.com/NVIDIA/SkillSpector) (NVIDIA, Apache-2.0) no CI (`.github/workflows/skill-scan.yml`).
 
+![Fluxo do security gate](docs/pipeline-gate.png)
+
 ### Política do gate
 
 | Resultado | Ação |
@@ -96,7 +98,7 @@ Este repo é o gate central: **toda skill instalada nos projetos deve vir daqui*
 | `DO_NOT_INSTALL` (score >50) | **bloqueia o merge** |
 | análise incompleta / erro | **bloqueia** (fail-closed, `--fail-on-incomplete`) |
 
-O job `static-scan` roda em todo PR que toca `skills/`, comenta no PR com um resumo por skill (score, severidade, veredito) e publica SARIF em **Security → Code scanning** — só findings não resolvidos (baselineados são suprimidos do upload).
+O job `static-scan` roda em todo PR e push, comenta no PR com um resumo por skill (score, severidade, veredito) e publica SARIF em **Security → Code scanning** — só findings não resolvidos (baselineados são suprimidos do upload).
 
 ### Enforcement no GitHub
 
