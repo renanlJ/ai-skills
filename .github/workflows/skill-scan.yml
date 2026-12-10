@@ -92,16 +92,23 @@ jobs:
 
   # Opt-in semantic analysis. Enable with repo variable SKILLSPECTOR_LLM_ENABLED=true,
   # set SKILLSPECTOR_PROVIDER (var) and the matching API key (secret).
+  # For provider=openai_compatible (e.g. Gemini via the OpenAI-compat endpoint):
+  #   vars:   SKILLSPECTOR_COMPAT_BASE_URL, SKILLSPECTOR_MODEL
+  #   secret: SKILLSPECTOR_COMPAT_API_KEY
   llm-scan:
     name: LLM semantic scan (opt-in)
     if: vars.SKILLSPECTOR_LLM_ENABLED == 'true'
     runs-on: ubuntu-latest
     env:
       SKILLSPECTOR_PROVIDER: ${{ vars.SKILLSPECTOR_PROVIDER }}
+      SKILLSPECTOR_MODEL: ${{ vars.SKILLSPECTOR_MODEL }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       NVIDIA_INFERENCE_KEY: ${{ secrets.NVIDIA_INFERENCE_KEY }}
       GOOGLE_CLOUD_PROJECT: ${{ vars.GOOGLE_CLOUD_PROJECT }}
+      SKILLSPECTOR_COMPAT_API_KEY: ${{ secrets.SKILLSPECTOR_COMPAT_API_KEY }}
+      SKILLSPECTOR_COMPAT_BASE_URL: ${{ vars.SKILLSPECTOR_COMPAT_BASE_URL }}
+      SKILLSPECTOR_LOG_LEVEL: INFO
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
