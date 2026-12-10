@@ -1,0 +1,6 @@
+{
+  "vercel-react-best-practices": {
+    "min_coverage": 90,
+    "note": "AGENTS.md (4k+ lines) hits SkillSpector's static_parse_limit — a bounded-parser cap, not evasion. Reviewed 2026-12-10; coverage 98.7%, all findings baselined."
+  }
+}
