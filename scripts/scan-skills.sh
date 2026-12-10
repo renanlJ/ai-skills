@@ -41,8 +41,12 @@ for skill_dir in "$SKILLS_DIR"/*/; do
   [[ $USE_LLM -eq 0 ]] && args+=(--no-llm)
   [[ -f "$BASELINES_DIR/$name.yaml" ]] && args+=(--baseline "$BASELINES_DIR/$name.yaml")
 
-  skillspector "${args[@]}" >/dev/null 2>&1
-  rc=$?
+  # Scanner output is kept visible: with SKILLSPECTOR_LOG_LEVEL=INFO the
+  # per-analyzer progress shows up in CI logs; on failure the error is
+  # diagnosable instead of being swallowed.
+  echo "=== scanning $name"
+  skillspector "${args[@]}" 2>&1 | sed 's/^/  /'
+  rc=${PIPESTATUS[0]}
   case $rc in
     0) echo "PASS  $name" ;;
     1) echo "FLAG  $name (findings/coverage — verdict in check-scan-report.py)" ;;
