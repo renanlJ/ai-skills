@@ -97,7 +97,22 @@ Este repo é o gate central: **toda skill instalada nos projetos deve vir daqui*
 | `DO_NOT_INSTALL` (score >50) | **bloqueia o merge** |
 | análise incompleta / erro | **bloqueia** (fail-closed, `--fail-on-incomplete`) |
 
-O job `static-scan` roda em todo PR que toca `skills/`, comenta no PR com um resumo por skill (score, severidade, veredito) e publica SARIF em **Security → Code scanning** — só findings não resolvidos (baselineados são suprimidos do upload). O job `llm-scan` (análise semântica via LLM) é opt-in: para ativar, crie a repo variable `SKILLSPECTOR_LLM_ENABLED=true`, `SKILLSPECTOR_PROVIDER` e o secret correspondente. Config atual: `SKILLSPECTOR_PROVIDER=openai_compatible` + vars `SKILLSPECTOR_COMPAT_BASE_URL`/`SKILLSPECTOR_MODEL` (Gemini via endpoint OpenAI-compat) + secret `SKILLSPECTOR_COMPAT_API_KEY`. Outros providers usam a key nativa (ex.: `ANTHROPIC_API_KEY`). Com LLM ativo, o conteúdo dos arquivos vai ao provider; sem LLM, só coordenadas de dependências vão ao OSV.dev. O estágio LLM faz dezenas de chamadas por skill — o job pode levar dezenas de minutos em skills grandes; o progresso fica no log do job (`SKILLSPECTOR_LOG_LEVEL=INFO`).
+O job `static-scan` roda em todo PR que toca `skills/`, comenta no PR com um resumo por skill (score, severidade, veredito) e publica SARIF em **Security → Code scanning** — só findings não resolvidos (baselineados são suprimidos do upload).
+
+### Enforcement no GitHub
+
+`main` é protegida pela ruleset **`skills-static-scan`** (Settings → Rules), ativa:
+
+- **Required check**: `Static scan (required)` — sem job verde não há merge
+- **Code scanning**: alertas do tool `SkillSpector` bloqueiam em `high_or_higher`/`errors`
+- `deletion` + `non_fast_forward` — proteção básica de branch; sem bypass actors
+- `strict_required_status_checks_policy: false` — o PR não precisa estar sincronizado com `main`, só com o check verde
+
+### Scan semântico (LLM) — opt-in, desligado
+
+O job `llm-scan` está **desligado** (`SKILLSPECTOR_LLM_ENABLED=false`). Para ativar: var `SKILLSPECTOR_LLM_ENABLED=true`, `SKILLSPECTOR_PROVIDER` e o secret correspondente. Config atual: `SKILLSPECTOR_PROVIDER=openai_compatible` + vars `SKILLSPECTOR_COMPAT_BASE_URL`/`SKILLSPECTOR_MODEL` (Gemini via endpoint OpenAI-compat) + secret `SKILLSPECTOR_COMPAT_API_KEY`. Outros providers usam a key nativa (ex.: `ANTHROPIC_API_KEY`).
+
+Com LLM ativo, o conteúdo dos arquivos vai ao provider; sem LLM, só coordenadas de dependências vão ao OSV.dev. O estágio LLM faz dezenas de chamadas por skill — em skills grandes o job pode levar dezenas de minutos; o progresso fica no log (`SKILLSPECTOR_LOG_LEVEL=INFO`). **Tiers free de API têm RPM baixo**: o job roda serializado (`SKILLSPECTOR_MAX_LLM_CONCURRENCY=1`, overridable por repo var) porque o burst default de 10 requests gera 429s.
 
 ### Rodando o scan localmente
 
@@ -131,19 +146,4 @@ SKILLS_AUDIT_LOCK=~/.agents/.skill-lock.json SKILLS_AUDIT_DIR=~/.agents/skills \
   bash scripts/check-install-source.sh
 ```
 
-### Skills vendorizadas: migração pós-merge
-
-As skills que já estavam instaladas de outras fontes precisam ser reinstaladas a partir daqui para o lockfile apontar `source: renanlJ/ai-skills`:
-
-```bash
-# ivar
-cd ~/repos/ivar
-npx skills remove vercel-react-best-practices web-design-guidelines
-npx skills add renanlJ/ai-skills --skill vercel-react-best-practices --skill web-design-guidelines
-
-# global (find-skills)
-npx skills remove find-skills -g
-npx skills add renanlJ/ai-skills --skill find-skills -g
-```
-
-Depois, `bash scripts/check-install-source.sh ~/repos/ivar` deve passar.
+Estado atual: `ivar` e o escopo global já consomem deste repo (`source: renanlJ/ai-skills`), auditor verde nos dois. Skills locais de projeto (`devexio-*`, `testing-vidafinanceira`) são warnings conhecidos — decisão por projeto se migram pra cá ou ficam como exceção.
