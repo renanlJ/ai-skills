@@ -1,0 +1,36 @@
+# SkillSpector baseline — findings listed here are suppressed on future scans.
+# Edit 'reason' fields and add glob 'rules' as needed. See docs/SUPPRESSION.md.
+version: 2
+scanner_version: 2.13.9
+rules: []
+fingerprints:
+- hash: sha256:404cdc11bc75e6eeb0bdc9f76ddcf4a86abde45568af490f1e1b3cc083bcc1ee
+  rule_id: RP1
+  file: AGENTS.md
+  reason: 'Reviewed 2026-12-10: findings are documentation examples (OH1 dangerouslySetInnerHTML
+    and RP1 npx svgo in rules/*.md) plus AE1 coverage artifact from SkillSpector''s
+    own parser bound on the 4k-line AGENTS.md. No executable code in this skill.'
+- hash: sha256:83eeb99d5e0f0ca811653b6743ab36b859f1bd87cd655daa81bf55047144cde8
+  rule_id: RP1
+  file: rules/rendering-svg-precision.md
+  reason: 'Reviewed 2026-12-10: findings are documentation examples (OH1 dangerouslySetInnerHTML
+    and RP1 npx svgo in rules/*.md) plus AE1 coverage artifact from SkillSpector''s
+    own parser bound on the 4k-line AGENTS.md. No executable code in this skill.'
+- hash: sha256:abda328354b6d5a45e28a2b0cee0cd9ef8d7b7bfca69a9edb9d63552b77ccdd8
+  rule_id: OH1
+  file: AGENTS.md
+  reason: 'Reviewed 2026-12-10: findings are documentation examples (OH1 dangerouslySetInnerHTML
+    and RP1 npx svgo in rules/*.md) plus AE1 coverage artifact from SkillSpector''s
+    own parser bound on the 4k-line AGENTS.md. No executable code in this skill.'
+- hash: sha256:89d2e37360a13843694b5b969cc420a3a56aa4f2c5afe909bea05faaea5e6f7e
+  rule_id: OH1
+  file: rules/rendering-hydration-no-flicker.md
+  reason: 'Reviewed 2026-12-10: findings are documentation examples (OH1 dangerouslySetInnerHTML
+    and RP1 npx svgo in rules/*.md) plus AE1 coverage artifact from SkillSpector''s
+    own parser bound on the 4k-line AGENTS.md. No executable code in this skill.'
+- hash: sha256:0f5a30357173a08fb553c31e16fb9dee9fde2c403012970909d8c09772c714a1
+  rule_id: AE1
+  file: SKILL.md
+  reason: 'Reviewed 2026-12-10: findings are documentation examples (OH1 dangerouslySetInnerHTML
+    and RP1 npx svgo in rules/*.md) plus AE1 coverage artifact from SkillSpector''s
+    own parser bound on the 4k-line AGENTS.md. No executable code in this skill.'

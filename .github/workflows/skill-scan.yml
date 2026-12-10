@@ -1,0 +1,140 @@
+name: Skill Security Scan
+
+on:
+  pull_request:
+    paths:
+      - 'skills/**'
+      - 'baselines/**'
+      - 'scripts/**'
+      - '.github/workflows/skill-scan.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'skills/**'
+      - 'baselines/**'
+      - 'scripts/**'
+      - '.github/workflows/skill-scan.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+  pull-requests: write
+
+env:
+  # Pinned SkillSpector build — bump deliberately.
+  # Find latest: git ls-remote --tags https://github.com/NVIDIA/SkillSpector | tail -5
+  SKILLSPECTOR_REF: 9af01233e8f77a83c230829787e243e56d5c24e7 # v2.13.9
+
+jobs:
+  static-scan:
+    name: Static scan (required)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install SkillSpector (pinned)
+        run: uv tool install --python 3.13 "git+https://github.com/NVIDIA/SkillSpector.git@$SKILLSPECTOR_REF"
+      - name: Scan skills
+        id: scan
+        continue-on-error: true
+        run: bash scripts/scan-skills.sh
+      - name: Gate on scan reports
+        id: gate
+        run: python3 scripts/check-scan-report.py reports --summary-md reports/summary.md
+      - name: Add job summary
+        if: always() && hashFiles('reports/summary.md') != ''
+        run: cat reports/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Comment on PR with gate summary
+        if: always() && github.event_name == 'pull_request' && hashFiles('reports/summary.md') != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- skillspector-gate -->';
+            const body = `${marker}\n` + fs.readFileSync('reports/summary.md', 'utf8');
+            const {data: comments} = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              per_page: 100,
+            });
+            const existing = comments.find(c => c.body?.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
+      - name: Merge SARIF reports
+        if: always()
+        run: python3 scripts/merge-sarif.py reports reports/combined.sarif
+      - name: Upload SARIF to code scanning
+        if: always() && hashFiles('reports/combined.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: reports/combined.sarif
+      - name: Upload scan reports
+        if: always() && hashFiles('reports/*') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: skillspector-reports
+          path: reports
+
+  # Opt-in semantic analysis. Enable with repo variable SKILLSPECTOR_LLM_ENABLED=true,
+  # set SKILLSPECTOR_PROVIDER (var) and the matching API key (secret).
+  # For provider=openai_compatible (e.g. Gemini via the OpenAI-compat endpoint):
+  #   vars:   SKILLSPECTOR_COMPAT_BASE_URL, SKILLSPECTOR_MODEL
+  #   secret: SKILLSPECTOR_COMPAT_API_KEY
+  llm-scan:
+    name: LLM semantic scan (opt-in)
+    if: vars.SKILLSPECTOR_LLM_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    env:
+      SKILLSPECTOR_PROVIDER: ${{ vars.SKILLSPECTOR_PROVIDER }}
+      SKILLSPECTOR_MODEL: ${{ vars.SKILLSPECTOR_MODEL }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      NVIDIA_INFERENCE_KEY: ${{ secrets.NVIDIA_INFERENCE_KEY }}
+      GOOGLE_CLOUD_PROJECT: ${{ vars.GOOGLE_CLOUD_PROJECT }}
+      SKILLSPECTOR_COMPAT_API_KEY: ${{ secrets.SKILLSPECTOR_COMPAT_API_KEY }}
+      SKILLSPECTOR_COMPAT_BASE_URL: ${{ vars.SKILLSPECTOR_COMPAT_BASE_URL }}
+      SKILLSPECTOR_LOG_LEVEL: INFO
+      # Serialize LLM calls: free-tier keys (low RPM) get 429s from the
+      # default burst of 10 parallel requests.
+      SKILLSPECTOR_MAX_LLM_CONCURRENCY: ${{ vars.SKILLSPECTOR_MAX_LLM_CONCURRENCY || '1' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install SkillSpector (pinned)
+        run: uv tool install --python 3.13 "git+https://github.com/NVIDIA/SkillSpector.git@$SKILLSPECTOR_REF"
+      - name: Scan skills (LLM)
+        id: scan
+        continue-on-error: true
+        run: bash scripts/scan-skills.sh --llm
+      - name: Gate on scan reports
+        run: python3 scripts/check-scan-report.py reports --llm
+      - name: Merge SARIF reports
+        if: always()
+        run: python3 scripts/merge-sarif.py reports reports/combined.sarif
+      - name: Upload SARIF to code scanning
+        if: always() && hashFiles('reports/combined.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: reports/combined.sarif
+          category: skillspector-llm
+      - name: Upload scan reports
+        if: always() && hashFiles('reports/*') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: skillspector-reports-llm
+          path: reports

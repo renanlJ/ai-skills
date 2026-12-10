@@ -7,6 +7,11 @@ Coleção de skills no padrão [Agent Skills](https://agentskills.io) para agent
 | Skill | Descrição |
 | --- | --- |
 | `product-manager` | Product Manager sênior e generalista: estratégia, discovery, pesquisa de mercado, priorização, roadmaps, requisitos, analytics, delivery e growth. |
+| `find-skills` | Descoberta e instalação de skills do ecossistema aberto (vendorizada de `vercel-labs/skills`). |
+| `vercel-react-best-practices` | Diretrizes de performance React/Next.js da Vercel Engineering (vendorizada de `vercel-labs/agent-skills`). |
+| `web-design-guidelines` | Review de UI contra as Web Interface Guidelines (vendorizada de `vercel-labs/agent-skills`). |
+
+Skills de terceiros são listadas com provenance em [`VENDORED.md`](VENDORED.md).
 
 ## Instalação
 
@@ -78,3 +83,67 @@ Instruções da skill...
 Arquivos auxiliares podem ficar em `references/`, `templates/`, `scripts/` etc. dentro da pasta da skill. O `npx skills add` descobre automaticamente qualquer diretório com `SKILL.md` sob `skills/`.
 
 Referência do formato: [Agent Skills specification](https://agentskills.io) · [creating skills](https://github.com/vercel-labs/skills/blob/main/docs/creating-skills.md).
+
+## Segurança
+
+Este repo é o gate central: **toda skill instalada nos projetos deve vir daqui** e passar pelo scan do [SkillSpector](https://github.com/NVIDIA/SkillSpector) (NVIDIA, Apache-2.0) no CI (`.github/workflows/skill-scan.yml`).
+
+### Política do gate
+
+| Resultado | Ação |
+| --- | --- |
+| `SAFE` (score 0–20) | passa |
+| `CAUTION` (score 21–50) | passa com warning no PR; findings ficam no Code Scanning |
+| `DO_NOT_INSTALL` (score >50) | **bloqueia o merge** |
+| análise incompleta / erro | **bloqueia** (fail-closed, `--fail-on-incomplete`) |
+
+O job `static-scan` roda em todo PR que toca `skills/`, comenta no PR com um resumo por skill (score, severidade, veredito) e publica SARIF em **Security → Code scanning** — só findings não resolvidos (baselineados são suprimidos do upload). O job `llm-scan` (análise semântica via LLM) é opt-in: para ativar, crie a repo variable `SKILLSPECTOR_LLM_ENABLED=true`, `SKILLSPECTOR_PROVIDER` e o secret correspondente. Config atual: `SKILLSPECTOR_PROVIDER=openai_compatible` + vars `SKILLSPECTOR_COMPAT_BASE_URL`/`SKILLSPECTOR_MODEL` (Gemini via endpoint OpenAI-compat) + secret `SKILLSPECTOR_COMPAT_API_KEY`. Outros providers usam a key nativa (ex.: `ANTHROPIC_API_KEY`). Com LLM ativo, o conteúdo dos arquivos vai ao provider; sem LLM, só coordenadas de dependências vão ao OSV.dev. O estágio LLM faz dezenas de chamadas por skill — o job pode levar dezenas de minutos em skills grandes; o progresso fica no log do job (`SKILLSPECTOR_LOG_LEVEL=INFO`).
+
+### Rodando o scan localmente
+
+```bash
+uv tool install --python 3.13 'git+https://github.com/NVIDIA/SkillSpector.git'
+bash scripts/scan-skills.sh                      # reports/<skill>.{sarif,json}
+python3 scripts/check-scan-report.py reports     # aplica a política do gate
+```
+
+### Falsos positivos
+
+Findings aceitos após revisão humana viram baseline (o scan usa automaticamente `baselines/<nome>.yaml`):
+
+```bash
+skillspector baseline skills/<nome> -o baselines/<nome>.yaml
+```
+
+### Enforcement do lado do consumidor
+
+O `npx skills` aceita qualquer source — o gate sozinho não impõe a política. Rode a auditoria em cada repo consumidor (manual ou no CI dele):
+
+```bash
+bash scripts/check-install-source.sh /caminho/do/repo
+# ou remoto: curl -sSL https://raw.githubusercontent.com/renanlJ/ai-skills/main/scripts/check-install-source.sh | bash -s -- .
+```
+
+Falha se `skills-lock.json` tiver `source != renanlJ/ai-skills` ou se `.agents/skills/` tiver conteúdo sem lockfile. Diretórios fora do lockfile (skills locais do projeto) geram warning; `SKILLS_AUDIT_STRICT=1` transforma em erro. Para instalações globais:
+
+```bash
+SKILLS_AUDIT_LOCK=~/.agents/.skill-lock.json SKILLS_AUDIT_DIR=~/.agents/skills \
+  bash scripts/check-install-source.sh
+```
+
+### Skills vendorizadas: migração pós-merge
+
+As skills que já estavam instaladas de outras fontes precisam ser reinstaladas a partir daqui para o lockfile apontar `source: renanlJ/ai-skills`:
+
+```bash
+# ivar
+cd ~/repos/ivar
+npx skills remove vercel-react-best-practices web-design-guidelines
+npx skills add renanlJ/ai-skills --skill vercel-react-best-practices --skill web-design-guidelines
+
+# global (find-skills)
+npx skills remove find-skills -g
+npx skills add renanlJ/ai-skills --skill find-skills -g
+```
+
+Depois, `bash scripts/check-install-source.sh ~/repos/ivar` deve passar.
