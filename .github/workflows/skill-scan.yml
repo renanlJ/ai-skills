@@ -109,6 +109,9 @@ jobs:
       SKILLSPECTOR_COMPAT_API_KEY: ${{ secrets.SKILLSPECTOR_COMPAT_API_KEY }}
       SKILLSPECTOR_COMPAT_BASE_URL: ${{ vars.SKILLSPECTOR_COMPAT_BASE_URL }}
       SKILLSPECTOR_LOG_LEVEL: INFO
+      # Serialize LLM calls: free-tier keys (low RPM) get 429s from the
+      # default burst of 10 parallel requests.
+      SKILLSPECTOR_MAX_LLM_CONCURRENCY: ${{ vars.SKILLSPECTOR_MAX_LLM_CONCURRENCY || '1' }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
