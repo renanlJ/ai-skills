@@ -60,6 +60,11 @@ def main():
             for rule in run.get("tool", {}).get("driver", {}).get("rules", []):
                 rules.setdefault(rule.get("id"), rule)
             for result in run.get("results", []):
+                # Baselined (human-reviewed) findings are already visible in the
+                # JSON reports; dropping them here keeps code scanning focused
+                # on unresolved alerts.
+                if result.get("suppressions"):
+                    continue
                 rebase_uris(result, f"skills/{skill}/")
                 results.append(result)
 

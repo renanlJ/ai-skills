@@ -97,7 +97,7 @@ Este repo é o gate central: **toda skill instalada nos projetos deve vir daqui*
 | `DO_NOT_INSTALL` (score >50) | **bloqueia o merge** |
 | análise incompleta / erro | **bloqueia** (fail-closed, `--fail-on-incomplete`) |
 
-O job `static-scan` roda em todo PR que toca `skills/` e publica SARIF em **Security → Code scanning**. O job `llm-scan` (análise semântica via LLM) é opt-in: para ativar, crie a repo variable `SKILLSPECTOR_LLM_ENABLED=true`, `SKILLSPECTOR_PROVIDER` (ex.: `anthropic`) e o secret correspondente (ex.: `ANTHROPIC_API_KEY`). Com LLM ativo, o conteúdo dos arquivos vai ao provider; sem LLM, só coordenadas de dependências vão ao OSV.dev.
+O job `static-scan` roda em todo PR que toca `skills/`, comenta no PR com um resumo por skill (score, severidade, veredito) e publica SARIF em **Security → Code scanning** — só findings não resolvidos (baselineados são suprimidos do upload). O job `llm-scan` (análise semântica via LLM) é opt-in: para ativar, crie a repo variable `SKILLSPECTOR_LLM_ENABLED=true`, `SKILLSPECTOR_PROVIDER` (ex.: `anthropic`) e o secret correspondente (ex.: `ANTHROPIC_API_KEY`). Com LLM ativo, o conteúdo dos arquivos vai ao provider; sem LLM, só coordenadas de dependências vão ao OSV.dev.
 
 ### Rodando o scan localmente
 
