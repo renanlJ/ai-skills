@@ -1,19 +1,12 @@
 name: Skill Security Scan
 
+# Sem filtro de paths: o check `static-scan` é required na ruleset — se o
+# workflow não rodar (ex.: PR só de docs), o check fica ausente e o merge
+# trava. O scan é barato (~1 min), então roda em todo PR/push.
 on:
   pull_request:
-    paths:
-      - 'skills/**'
-      - 'baselines/**'
-      - 'scripts/**'
-      - '.github/workflows/skill-scan.yml'
   push:
     branches: [main]
-    paths:
-      - 'skills/**'
-      - 'baselines/**'
-      - 'scripts/**'
-      - '.github/workflows/skill-scan.yml'
   workflow_dispatch:
 
 permissions:
