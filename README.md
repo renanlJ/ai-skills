@@ -6,7 +6,6 @@ Coleção de skills no padrão [Agent Skills](https://agentskills.io) para agent
 
 | Skill | Descrição |
 | --- | --- |
-| `product-manager` | Product Manager sênior e generalista: estratégia, discovery, pesquisa de mercado, priorização, roadmaps, requisitos, analytics, delivery e growth. |
 | `find-skills` | Descoberta e instalação de skills do ecossistema aberto (vendorizada de `vercel-labs/skills`). |
 | `vercel-react-best-practices` | Diretrizes de performance React/Next.js da Vercel Engineering (vendorizada de `vercel-labs/agent-skills`). |
 | `web-design-guidelines` | Review de UI contra as Web Interface Guidelines (vendorizada de `vercel-labs/agent-skills`). |
@@ -25,13 +24,13 @@ npx skills add renanlJ/ai-skills
 npx skills add renanlJ/ai-skills --list
 
 # Skill específica para agentes específicos
-npx skills add renanlJ/ai-skills --skill product-manager -a devin -a claude-code
+npx skills add renanlJ/ai-skills --skill find-skills -a devin -a claude-code
 
 # Escopo global (disponível em todos os projetos)
-npx skills add renanlJ/ai-skills --skill product-manager -a claude-code -g
+npx skills add renanlJ/ai-skills --skill find-skills -a claude-code -g
 
 # A partir do clone local
-npx skills add . --skill product-manager -a devin
+npx skills add . --skill find-skills -a devin
 ```
 
 O instalador detecta os agentes instalados na máquina e cria uma cópia canônica mais symlinks (ou cópias, com `--copy`) no diretório de skills de cada agente — `.claude/skills/`, `.devin/skills/`, `.agents/skills/` etc.

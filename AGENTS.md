@@ -17,8 +17,8 @@ gate de segurança com SkillSpector (`.github/workflows/skill-scan.yml`).
 
 ## Gate de segurança
 
-CI roda `scripts/scan-skills.sh` + `scripts/check-scan-report.py` em todo PR
-que toca `skills/`. Política: `DO_NOT_INSTALL`, análise incompleta ou erro de
+CI roda `scripts/scan-skills.sh` + `scripts/check-scan-report.py` em todo PR.
+Política: `DO_NOT_INSTALL`, análise incompleta ou erro de
 scan bloqueiam; `CAUTION` passa com warning. Rodar localmente antes de abrir PR:
 
 ```bash
