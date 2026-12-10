@@ -40,11 +40,14 @@ jobs:
         run: bash scripts/scan-skills.sh
       - name: Gate on scan reports
         run: python3 scripts/check-scan-report.py reports
+      - name: Merge SARIF reports
+        if: always()
+        run: python3 scripts/merge-sarif.py reports reports/combined.sarif
       - name: Upload SARIF to code scanning
-        if: always() && hashFiles('reports/*.sarif') != ''
+        if: always() && hashFiles('reports/combined.sarif') != ''
         uses: github/codeql-action/upload-sarif@v3
         with:
-          sarif_file: reports
+          sarif_file: reports/combined.sarif
       - name: Upload scan reports
         if: always() && hashFiles('reports/*') != ''
         uses: actions/upload-artifact@v4
@@ -75,11 +78,14 @@ jobs:
         run: bash scripts/scan-skills.sh --llm
       - name: Gate on scan reports
         run: python3 scripts/check-scan-report.py reports --llm
+      - name: Merge SARIF reports
+        if: always()
+        run: python3 scripts/merge-sarif.py reports reports/combined.sarif
       - name: Upload SARIF to code scanning
-        if: always() && hashFiles('reports/*.sarif') != ''
+        if: always() && hashFiles('reports/combined.sarif') != ''
         uses: github/codeql-action/upload-sarif@v3
         with:
-          sarif_file: reports
+          sarif_file: reports/combined.sarif
           category: skillspector-llm
       - name: Upload scan reports
         if: always() && hashFiles('reports/*') != ''
