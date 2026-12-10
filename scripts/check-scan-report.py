@@ -50,7 +50,7 @@ def load_policy(path):
 def verdict(report, name, policy, expect_llm):
     """Return (status, notes): status is PASS, WARN or FAIL."""
     if report.get("execution_successful") is not True:
-        return "FAIL", ["scan did not execute successfully"]
+        return "FAIL", ["scan não executou com sucesso"]
 
     notes = []
     status = "PASS"
@@ -62,23 +62,23 @@ def verdict(report, name, policy, expect_llm):
         if floor is not None and coverage is not None and coverage >= floor:
             status = "WARN"
             notes.append(
-                f"partial coverage {coverage}% accepted (floor {floor}%): "
-                f"{exception.get('note', 'no reason recorded')}"
+                f"cobertura parcial {coverage}% aceita (piso {floor}%): "
+                f"{exception.get('note', 'sem justificativa registrada')}"
             )
         else:
             return "FAIL", [
-                f"incomplete analysis ({completeness.get('status')}, {coverage}%)"
+                f"análise incompleta ({completeness.get('status')}, {coverage}%)"
             ]
     if expect_llm and report.get("metadata", {}).get("llm_requested") is not True:
-        notes.append("LLM stage did not run")
+        notes.append("estágio LLM não executou")
         status = "FAIL"
 
     recommendation = report.get("risk_assessment", {}).get("recommendation")
     if recommendation == "DO_NOT_INSTALL":
-        notes.append("recommendation DO_NOT_INSTALL")
+        notes.append("recomendação DO_NOT_INSTALL")
         status = "FAIL"
     elif recommendation == "CAUTION":
-        notes.append("CAUTION — review findings")
+        notes.append("CAUTION — revisar achados")
         if status != "FAIL":
             status = "WARN"
     return status, notes
@@ -86,48 +86,52 @@ def verdict(report, name, policy, expect_llm):
 
 def summarize(rows, expect_llm):
     """Build the Markdown summary for PR comments / job summaries."""
+    status_label = {"PASS": "PASSOU", "WARN": "AVISO", "FAIL": "REPROVOU"}
     failed = [r for r in rows if r["status"] == "FAIL"]
     warned = [r for r in rows if r["status"] == "WARN"]
     if failed:
-        headline = f"FAILED — {len(failed)} of {len(rows)} skill(s) blocked"
+        headline = f"REPROVADO — {len(failed)} de {len(rows)} skill(s) bloqueada(s)"
     elif warned:
-        headline = f"PASSED with warnings — {len(warned)} skill(s) need review"
+        headline = f"APROVADO com avisos — {len(warned)} skill(s) precisa(m) de revisão"
     else:
-        headline = f"PASSED — all {len(rows)} skill(s)"
+        headline = f"APROVADO — todas as {len(rows)} skill(s)"
 
     lines = [
-        "## SkillSpector Gate",
+        "## Gate SkillSpector",
         "",
         f"**{headline}**",
         "",
-        "| Skill | Score | Severity | Recommendation | Findings | Coverage | Verdict |",
+        "| Skill | Score | Severidade | Recomendação | Achados | Cobertura | Veredito |",
         "|---|---|---|---|---|---|---|",
     ]
     for r in rows:
         findings = str(r["issues"])
         if r["suppressed"]:
-            findings += f" (+{r['suppressed']} baselined)"
+            findings += f" (+{r['suppressed']} no baseline)"
         coverage = (
             f"{r['coverage']}%" if r["coverage"] is not None else "?"
         )
         lines.append(
             f"| {r['name']} | {r['score']} | {r['severity']} | {r['recommendation']} "
-            f"| {findings} | {coverage} | {r['status']} |"
+            f"| {findings} | {coverage} | {status_label[r['status']]} |"
         )
 
     noted = [r for r in rows if r["notes"]]
     if noted:
-        lines += ["", "**Notes:**"]
+        lines += ["", "**Notas:**"]
         for r in noted:
             for note in r["notes"]:
                 lines.append(f"- `{r['name']}`: {note}")
 
-    mode = "LLM semantic" if expect_llm else "static (`--no-llm`)"
+    mode = "LLM semântico" if expect_llm else "estático (`--no-llm`)"
     lines += [
         "",
-        "<sub>Policy: `DO_NOT_INSTALL`, incomplete analysis and scan errors block the merge; `CAUTION` warns. "
-        "Reviewed exceptions in `baselines/policy.json`, suppressed findings in `baselines/<skill>.yaml`. "
-        f"Mode: {mode}. Full reports in the `skillspector-reports` job artifact.</sub>",
+        "**Legenda:** score 0–20 = `SAFE` · 21–50 = `CAUTION` · >50 = `DO_NOT_INSTALL` (bloqueia) · "
+        "cobertura <100% = análise parcial",
+        "",
+        "<sub>Política: `DO_NOT_INSTALL`, análise incompleta e erros de scan bloqueiam o merge; `CAUTION` gera aviso. "
+        "Exceções revisadas em `baselines/policy.json`, achados suprimidos em `baselines/<skill>.yaml`. "
+        f"Modo: {mode}. Relatórios completos no artifact `skillspector-reports` do job.</sub>",
     ]
     return "\n".join(lines) + "\n"
 
@@ -168,7 +172,7 @@ def main():
                     "suppressed": 0,
                     "coverage": None,
                     "status": "FAIL",
-                    "notes": ["unreadable report"],
+                    "notes": ["relatório ilegível"],
                 }
             )
             continue
@@ -204,9 +208,9 @@ def main():
 
     failed = [r["name"] for r in rows if r["status"] == "FAIL"]
     if failed:
-        print(f"\nFAILED: {', '.join(failed)}")
+        print(f"\nREPROVADO: {', '.join(failed)}")
         return 1
-    print(f"\nAll {len(reports)} skill(s) passed the gate.")
+    print(f"\nTodas as {len(reports)} skill(s) passaram no gate.")
     return 0
 
 
